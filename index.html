@@ -57,6 +57,8 @@ body.v{background:var(--red)}
 .wa{background:var(--green);color:#fff}
 .save{border-color:var(--red);color:var(--red)}
 </style>
+<script src="projects-data.js"></script>
+<script src="projects.js"></script>
 </head>
 <body>
 <script>
@@ -67,7 +69,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
 const intl=n=>{let d=String(n||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='20'+d.slice(1);return d};
-const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{LS.set(k,v)}catch(e){}}};
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const norm=v=>String(v).replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-0x660).replace(/[\u06F0-\u06F9]/g,d=>d.charCodeAt(0)-0x6F0).trim();
 let authed=false;
 const logoImg=new Image();logoImg.src=LOGO;
@@ -107,7 +109,8 @@ function visitor(d,host){
   <main class="sheet"><h1>${esc(d.n)}</h1><p class="job">${esc(d.t)}</p><p class="co">${esc(d.c)}</p>
   <a class="b call" href="tel:+${ph}">اتصال هاتفي <small><bdi>${esc(d.p)}</bdi></small></a>
   <a class="b wa" href="https://wa.me/${wa}" target="_blank" rel="noopener">واتساب <small><bdi>${esc(d.w||d.p)}</bdi></small></a>
-  <button class="b save" id="sv">حفظ جهة الاتصال</button></main>`;
+  <button class="b save" id="sv">حفظ جهة الاتصال</button><div id="pjs"></div></main>`;
+  window.AGProjects&&AGProjects.mount((host||document).querySelector('#pjs'),d);
   (host||document).querySelector('#sv').onclick=()=>{
     const v=['BEGIN:VCARD','VERSION:3.0','N:;'+d.n+';;;','FN:'+d.n,'ORG:'+d.c,'TITLE:'+d.t,'TEL;TYPE=CELL:+'+ph];
     if(wa!==ph)v.push('TEL;TYPE=WORK:+'+wa);v.push('END:VCARD');
@@ -154,8 +157,10 @@ function admin(){
   <button class="btn" type="button" id="add">إضافة وإنشاء QR</button></div></section>
   <section class="panel"><h2>رابط الموقع</h2><input id="base" type="url" dir="ltr" value="${esc(base)}">
   <p class="hint">الرابط اللي هتترفع عليه الصفحة دي. بيتحط جوه كل QR.</p></section>
+  <section id="pjadmin"></section>
   <section><div id="list"></div></section></div>`;
   const $=id=>document.getElementById(id);
+  window.AGProjects&&AGProjects.admin($('pjadmin'));
   const sync=()=>{$('w').disabled=$('same').checked;if($('same').checked)$('w').value=''};
   $('same').onchange=sync;sync();
   $('base').onchange=()=>{base=$('base').value.trim()||here;LS.set('ag_base',base);render()};
