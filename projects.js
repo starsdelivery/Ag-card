@@ -41,7 +41,7 @@
       (p.img ? '<img class="pj-img" src="' + E(p.img) + '" alt="' + E(p.name) + '">' : '') +
       (p.desc ? '<p class="pj-d">' + E(p.desc) + '</p>' : '') +
       (facts.length ? '<dl class="pj-f">' + facts.join('') + '</dl>' : '') +
-      '<iframe class="pj-map" title="موقع ' + E(p.name) + '" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=' + encodeURIComponent(q) + '&z=15&output=embed"></iframe>' +
+      '<iframe class="pj-map" title="موقع ' + E(p.name) + '" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=' + encodeURIComponent(q) + '&z=16&hl=ar&output=embed"></iframe>' +
       '<a class="b map" href="' + E(link) + '" target="_blank" rel="noopener">افتح في خرائط جوجل</a>' +
       '<a class="b wa" href="https://wa.me/' + wa + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">اسأل عن المشروع على واتساب</a></div>';
     var prevOverflow = document.body.style.overflow;
@@ -88,8 +88,7 @@
     var g_ = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
     var s_ = function (k, v) { try { localStorage.setItem(k, v); } catch (e) { } };
     var J = function (k) { try { return JSON.parse(g_(k)); } catch (e) { return null; } };
-    var last = J('ag_pj_last');
-    var list = JSON.parse(JSON.stringify((last && Date.now() - last.t < 30 * 60000) ? last.list : (window.AG_PROJECTS || [])));
+    var list = JSON.parse(JSON.stringify(window.AG_PROJECTS || []));
     var m = location.hostname.match(/^([^.]+)\.github\.io$/);
     var gh = J('ag_gh') || { repo: m ? m[1] + '/' + (location.pathname.split('/')[1] || '') : '', branch: 'main', token: '' };
     host.className = 'pa panel';
@@ -104,7 +103,10 @@
       '<p class="hint" id="pa-msg" role="status"></p>';
     var $ = function (id) { return host.querySelector('#' + id); };
     var msg = function (t) { $('pa-msg').textContent = t; };
-    var code = function () { return 'window.AG_PROJECTS = ' + JSON.stringify(list, null, 2) + ';\n'; };
+    var code = function () {
+      var h = '/* مشروعات الشركة — بيتكتب تلقائياً من لوحة الأدمن. الحقول: name, tag, city, address, lat, lng, mapUrl, img, desc, facts */\n';
+      return h + 'window.AG_PROJECTS = ' + JSON.stringify(list, null, 2) + ';\n';
+    };
 
     function draw() {
       var L = $('pa-l'); L.innerHTML = '';
