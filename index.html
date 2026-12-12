@@ -222,6 +222,13 @@ function admin(){
     if(!/\/$|\.html$/.test(v))v+='/';
     base=v;$('base').value=v;LS.set('ag_base',base);render();
   };
+  $('add').onclick=()=>{
+    if(!$('n').value.trim()||!$('t').value.trim()||!$('c').value.trim()||!$('p').value.trim()){alert('كمّل الاسم والمسمى والشركة ورقم الهاتف');return}
+    company=$('c').value.trim();LS.set('ag_company',company);
+    people.unshift({id:Date.now(),n:$('n').value.trim(),t:$('t').value.trim(),c:company,p:$('p').value.trim(),w:$('same').checked?'':$('w').value.trim()});
+    LS.set('ag_people',JSON.stringify(people));
+    $('n').value='';$('t').value='';$('p').value='';$('w').value='';render();
+  };
   const urlFor=p=>base+'?c='+enc({n:p.n,t:p.t,c:p.c,p:p.p,w:p.w});
   function render(){
     $('cnt').textContent='الأشخاص ('+people.length+')';
